@@ -1,0 +1,22 @@
+[Unit]
+Description=Ollama Model Service
+After=network.target
+
+[Service]
+Type=simple
+User=ollama
+Group=ollama
+ExecStart=/usr/local/bin/ollama serve
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/usr/share/ollama
+
+[Install]
+WantedBy=multi-user.target

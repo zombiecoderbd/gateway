@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZombieCoder Admin Panel</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        .header {
+            background-color: #2d3748;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .card {
+            background-color: #2d3748;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #63b3ed;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-healthy { background-color: #48bb78; }
+        .status-warning { background-color: #ed8936; }
+        .status-critical { background-color: #e53e3e; }
+        h1, h2, h3 {
+            margin-top: 0;
+        }
+        .nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #4a5568;
+            padding-bottom: 1rem;
+        }
+        .nav a {
+            color: #a0aec0;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+        }
+        .nav a:hover, .nav a.active {
+            background-color: #4a5568;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>ZombieCoder LLM API Gateway - Admin Panel</h1>
+            <p>Real-time system monitoring and management</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav">
+            <a href="#" class="active">Dashboard</a>
+            <a href="#">Providers</a>
+            <a href="#">Models</a>
+            <a href="#">API Keys</a>
+            <a href="#">Logs</a>
+            <a href="#">Settings</a>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>System Status</h3>
+                <div class="metric-value"><span class="status-indicator status-healthy"></span> Healthy</div>
+                <p>Overall system health status</p>
+            </div>
+            <div class="card">
+                <h3>CPU Usage</h3>
+                <div class="metric-value">42.5%</div>
+                <p>Processor utilization</p>
+            </div>
+            <div class="card">
+                <h3>Memory Usage</h3>
+                <div class="metric-value">68.2%</div>
+                <p>RAM utilization</p>
+            </div>
+            <div class="card">
+                <h3>Disk Usage</h3>
+                <div class="metric-value">34.1%</div>
+                <p>Storage utilization</p>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>Active Connections</h3>
+                <div class="metric-value">247</div>
+                <p>Current active connections</p>
+            </div>
+            <div class="card">
+                <h3>Total Requests</h3>
+                <div class="metric-value">12,842</div>
+                <p>Total API requests</p>
+            </div>
+            <div class="card">
+                <h3>Error Rate</h3>
+                <div class="metric-value">0.8%</div>
+                <p>Request error percentage</p>
+            </div>
+            <div class="card">
+                <h3>Avg Response Time</h3>
+                <div class="metric-value">184ms</div>
+                <p>Average response time</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>System Components</h2>
+            <ul>
+                <li>✅ API Gateway Core - Running</li>
+                <li>✅ WebSocket Server - Running on port 8765</li>
+                <li>✅ Admin Panel Database - Connected</li>
+                <li>✅ API Key Manager - Active</li>
+                <li>✅ Rate Limiting - Enabled</li>
+                <li>✅ JWT Authentication - Active</li>
+                <li>✅ RBAC Security - Active</li>
+                <li>✅ Load Balancer - Active</li>
+                <li>✅ Ollama Integration - Connected</li>
+                <li>✅ Prometheus Metrics - Collecting</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Simulate real-time updates
+        setInterval(() => {
+            // In a real implementation, this would fetch data from the API
+            console.log('Refreshing system metrics...');
+        }, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Systemd service for LLM API Gateway monitoring
+# Place this file in /etc/systemd/system/llm-gateway-monitor.service
+
+[Unit]
+Description=LLM API Gateway Monitor
+After=network.target llm-gateway.service
+Requires=llm-gateway.service
+
+[Service]
+Type=simple
+User=llm-gateway
+Group=llm-gateway
+WorkingDirectory=/opt/llm-api-gateway
+Environment=PATH=/opt/llm-api-gateway/venv/bin
+EnvironmentFile=/opt/llm-api-gateway/.env
+ExecStart=/opt/llm-api-gateway/venv/bin/python scripts/monitor.py
+Restart=always
+RestartSec=30
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

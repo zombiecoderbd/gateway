@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM API Gateway - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+        }
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .service-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .service-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        .status-running {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .status-stopped {
+            background: #f44336;
+            color: white;
+        }
+        
+        .status-warning {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .service-info {
+            margin-top: 10px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-label {
+            color: #666;
+        }
+        
+        .info-value {
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+        
+        .logs-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logs-section h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .log-viewer {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 LLM API Gateway - Admin Panel</h1>
+            <p>Real-time Service Status Monitoring</p>
+        </div>
+        
+        <div class="services-grid" id="servicesGrid">
+            <div class="loading">Loading services...</div>
+        </div>
+        
+        <button class="refresh-btn" onclick="refreshStatus()">🔄 Refresh Status</button>
+        
+        <div class="logs-section">
+            <h2>📋 Recent Logs</h2>
+            <div class="log-viewer" id="logViewer">Loading logs...</div>
+        </div>
+    </div>
+    
+    <script>
+        const services = [
+            { name: 'API Gateway', port: 3000, url: 'http://127.0.0.1:3000/health' },
+            { name: 'llama.cpp Server', port: 8155, url: 'http://127.0.0.1:8155/health' },
+            { name: 'Next.js Frontend', port: 3001, url: 'http://127.0.0.1:3001' },
+            { name: 'WebSocket Server', port: 3003, url: 'http://127.0.0.1:3003' }
+        ];
+        
+        async function checkService(service) {
+            try {
+                const response = await fetch(service.url, {
+                    method: 'GET',
+                    mode: 'cors',
+                    cache: 'no-cache'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    return {
+                        status: 'running',
+                        data: data,
+                        code: response.status
+                    };
+                } else {
+                    return {
+                        status: 'warning',
+                        data: null,
+                        code: response.status
+                    };
+                }
+            } catch (error) {
+                // Check if port is listening
+                return {
+                    status: 'stopped',
+                    data: null,
+                    error: error.message
+                };
+            }
+        }
+        
+        async function refreshStatus() {
+            const grid = document.getElementById('servicesGrid');
+            grid.innerHTML = '<div class="loading">Checking services...</div>';
+            
+            const serviceCards = await Promise.all(services.map(async (service) => {
+                const result = await checkService(service);
+                const statusClass = `status-${result.status}`;
+                const statusText = result.status === 'running' ? 'RUNNING' : 
+                                 result.status === 'warning' ? 'WARNING' : 'STOPPED';
+                
+                return `
+                    <div class="service-card">
+                        <div class="service-header">
+                            <div class="service-name">${service.name}</div>
+                            <div class="status-badge ${statusClass}">${statusText}</div>
+                        </div>
+                        <div class="service-info">
+                            <div class="info-item">
+                                <span class="info-label">Port:</span>
+                                <span class="info-value">${service.port}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Status Code:</span>
+                                <span class="info-value">${result.code || 'N/A'}</span>
+                            </div>
+                            ${result.data ? `
+                                <div class="info-item">
+                                    <span class="info-label">Version:</span>
+                                    <span class="info-value">${result.data.version || 'N/A'}</span>
+                                </div>
+                            ` : ''}
+                            ${result.error ? `
+                                <div class="info-item">
+                                    <span class="info-label">Error:</span>
+                                    <span class="info-value" style="color: #f44336;">${result.error}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }));
+            
+            grid.innerHTML = serviceCards.join('');
+        }
+        
+        async function loadLogs() {
+            const logViewer = document.getElementById('logViewer');
+            try {
+                // Try to fetch logs from API Gateway
+                const response = await fetch('http://127.0.0.1:3000/stats', {
+                    method: 'GET',
+                    mode: 'cors',
+                    cache: 'no-cache'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    logViewer.textContent = JSON.stringify(data, null, 2);
+                } else {
+                    logViewer.textContent = 'Logs not available. Services may be starting...';
+                }
+            } catch (error) {
+                logViewer.textContent = `Error loading logs: ${error.message}\n\nMake sure services are running.`;
+            }
+        }
+        
+        // Initial load
+        refreshStatus();
+        loadLogs();
+        
+        // Auto-refresh every 10 seconds
+        setInterval(refreshStatus, 10000);
+        setInterval(loadLogs, 30000);
+    </script>
+</body>
+</html>
+

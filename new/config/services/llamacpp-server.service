@@ -1,0 +1,22 @@
+[Unit]
+Description=llama.cpp Server
+After=network.target
+
+[Service]
+Type=simple
+User=llm-gateway
+Group=llm-gateway
+ExecStart=/usr/local/bin/llama-server -m /opt/llm-models/mistral-7b-instruct-v0.2.Q4_K_M.gguf --port 8080 --host 0.0.0.0 --ctx-size 4096
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/llm-models
+
+[Install]
+WantedBy=multi-user.target

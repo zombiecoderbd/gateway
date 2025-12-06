@@ -1,0 +1,331 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "LLM API Gateway Dashboard",
+    "tags": ["llm", "api-gateway", "monitoring"],
+    "timezone": "browser",
+    "schemaVersion": 16,
+    "version": 0,
+    "refresh": "5s",
+    "rows": [
+      {
+        "title": "Overview",
+        "panels": [
+          {
+            "id": 1,
+            "title": "Active Connections",
+            "type": "singlestat",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "active_connections",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "",
+                "refId": "A"
+              }
+            ],
+            "thresholds": "0,100,200",
+            "colors": ["#299c46", "rgba(237, 129, 40, 0.89)", "#d44a3a"],
+            "format": "none",
+            "gauge": {
+              "show": true,
+              "minValue": 0,
+              "maxValue": 500,
+              "thresholdMarkers": true,
+              "thresholdLabels": false
+            }
+          },
+          {
+            "id": 2,
+            "title": "HTTP Requests (Last 5 minutes)",
+            "type": "singlestat",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "increase(http_requests_total[5m])",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "",
+                "refId": "A"
+              }
+            ],
+            "format": "none"
+          },
+          {
+            "id": 3,
+            "title": "Average Response Time",
+            "type": "singlestat",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "avg(http_request_duration_seconds_sum) / avg(http_request_duration_seconds_count)",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "",
+                "refId": "A"
+              }
+            ],
+            "format": "s",
+            "decimals": 3
+          },
+          {
+            "id": 4,
+            "title": "Error Rate",
+            "type": "singlestat",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m])) * 100",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "",
+                "refId": "A"
+              }
+            ],
+            "format": "percent",
+            "decimals": 2
+          }
+        ]
+      },
+      {
+        "title": "HTTP Metrics",
+        "panels": [
+          {
+            "id": 5,
+            "title": "HTTP Requests by Method",
+            "type": "graph",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "sum(rate(http_requests_total[1m])) by (method)",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "{{method}}",
+                "refId": "A"
+              }
+            ],
+            "xaxis": {
+              "mode": "time"
+            },
+            "yaxes": [
+              {
+                "format": "reqps",
+                "label": "Requests per second"
+              },
+              {
+                "format": "short"
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "title": "HTTP Requests by Status Code",
+            "type": "graph",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "sum(rate(http_requests_total[1m])) by (status_code)",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "{{status_code}}",
+                "refId": "A"
+              }
+            ],
+            "xaxis": {
+              "mode": "time"
+            },
+            "yaxes": [
+              {
+                "format": "reqps",
+                "label": "Requests per second"
+              },
+              {
+                "format": "short"
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "title": "HTTP Request Duration",
+            "type": "graph",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by (le))",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "95th percentile",
+                "refId": "A"
+              },
+              {
+                "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket[1m])) by (le))",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "50th percentile",
+                "refId": "B"
+              }
+            ],
+            "xaxis": {
+              "mode": "time"
+            },
+            "yaxes": [
+              {
+                "format": "s",
+                "label": "Duration"
+              },
+              {
+                "format": "short"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Model Metrics",
+        "panels": [
+          {
+            "id": 8,
+            "title": "Model Requests",
+            "type": "graph",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "sum(rate(model_requests_total[1m])) by (model_name)",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "{{model_name}}",
+                "refId": "A"
+              }
+            ],
+            "xaxis": {
+              "mode": "time"
+            },
+            "yaxes": [
+              {
+                "format": "reqps",
+                "label": "Requests per second"
+              },
+              {
+                "format": "short"
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "title": "Model Response Time",
+            "type": "graph",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "histogram_quantile(0.95, sum(rate(model_response_time_seconds_bucket[1m])) by (le, model_name))",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "{{model_name}} 95th percentile",
+                "refId": "A"
+              }
+            ],
+            "xaxis": {
+              "mode": "time"
+            },
+            "yaxes": [
+              {
+                "format": "s",
+                "label": "Duration"
+              },
+              {
+                "format": "short"
+              }
+            ]
+          },
+          {
+            "id": 10,
+            "title": "Model Errors",
+            "type": "graph",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "sum(rate(model_errors_total[1m])) by (model_name, error_type)",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "{{model_name}} - {{error_type}}",
+                "refId": "A"
+              }
+            ],
+            "xaxis": {
+              "mode": "time"
+            },
+            "yaxes": [
+              {
+                "format": "reqps",
+                "label": "Errors per second"
+              },
+              {
+                "format": "short"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "System Metrics",
+        "panels": [
+          {
+            "id": 11,
+            "title": "CPU Usage",
+            "type": "graph",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "system_cpu_usage_percent",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "CPU Usage",
+                "refId": "A"
+              }
+            ],
+            "xaxis": {
+              "mode": "time"
+            },
+            "yaxes": [
+              {
+                "format": "percent",
+                "label": "Percentage"
+              },
+              {
+                "format": "short"
+              }
+            ]
+          },
+          {
+            "id": 12,
+            "title": "Memory Usage",
+            "type": "graph",
+            "datasource": "Prometheus",
+            "targets": [
+              {
+                "expr": "system_memory_usage_bytes",
+                "format": "time_series",
+                "intervalFactor": 2,
+                "legendFormat": "Memory Usage",
+                "refId": "A"
+              }
+            ],
+            "xaxis": {
+              "mode": "time"
+            },
+            "yaxes": [
+              {
+                "format": "bytes",
+                "label": "Bytes"
+              },
+              {
+                "format": "short"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

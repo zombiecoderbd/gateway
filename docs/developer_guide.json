@@ -1,0 +1,95 @@
+{
+  "title": "ZombieCoder LLM API Gateway - Developer Guide",
+  "description": "Guide for integrating and using the ZombieCoder LLM API Gateway in your projects",
+  "sections": [
+    {
+      "title": "Overview",
+      "content": "The ZombieCoder LLM API Gateway is a comprehensive solution for managing and serving Large Language Models. It provides a unified API interface, load balancing, provider orchestration, real-time communication via WebSocket, and monitoring capabilities."
+    },
+    {
+      "title": "API Endpoint Usage",
+      "content": "The gateway exposes several key endpoints for interacting with LLMs:",
+      "subsections": [
+        {
+          "title": "Health Check",
+          "endpoint": "GET /health",
+          "description": "Check the health status of the gateway",
+          "example": "curl http://localhost:8156/health"
+        },
+        {
+          "title": "Model Listing",
+          "endpoint": "GET /v1/models",
+          "description": "List all available models",
+          "example": "curl http://localhost:8156/v1/models"
+        },
+        {
+          "title": "Chat Completions",
+          "endpoint": "POST /v1/chat/completions",
+          "description": "Generate chat completions using available models",
+          "example": "curl -X POST http://localhost:8156/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"model\": \"llama2\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello!\"}]}'"
+        },
+        {
+          "title": "Metrics",
+          "endpoint": "GET /metrics",
+          "description": "Retrieve Prometheus metrics for monitoring",
+          "example": "curl http://localhost:8156/metrics"
+        }
+      ]
+    },
+    {
+      "title": "Access Token Flow",
+      "content": "To use the API gateway securely, you need to obtain an API key:",
+      "steps": [
+        "Contact the gateway administrator to request an API key",
+        "Include the API key in the Authorization header as a Bearer token",
+        "Example: Authorization: Bearer YOUR_API_KEY_HERE"
+      ]
+    },
+    {
+      "title": "WebSocket Integration",
+      "content": "For real-time communication, the gateway provides a WebSocket interface:",
+      "endpoint": "ws://localhost:8765",
+      "message_types": [
+        {
+          "type": "start_session",
+          "description": "Initialize a new chat session",
+          "payload": "{\"type\": \"start_session\", \"model\": \"llama2\"}"
+        },
+        {
+          "type": "user_message",
+          "description": "Send a message from the user",
+          "payload": "{\"type\": \"user_message\", \"content\": \"Hello, how are you?\"}"
+        },
+        {
+          "type": "session_end",
+          "description": "End the current session",
+          "payload": "{\"type\": \"session_end\"}"
+        }
+      ]
+    },
+    {
+      "title": "Rate Limiting and Provider Failover",
+      "content": "The gateway implements rate limiting and automatic provider failover:",
+      "features": [
+        "Rate limiting is enforced per API key to prevent abuse",
+        "When a provider fails, the gateway automatically switches to alternative providers",
+        "Health checks are performed regularly to ensure provider availability"
+      ]
+    },
+    {
+      "title": "Code Examples",
+      "subsections": [
+        {
+          "title": "Python Example",
+          "language": "python",
+          "code": "import requests\n\n# Set up headers with API key\nheaders = {\n    'Authorization': 'Bearer YOUR_API_KEY_HERE',\n    'Content-Type': 'application/json'\n}\n\n# Make a chat completion request\nresponse = requests.post(\n    'http://localhost:8156/v1/chat/completions',\n    headers=headers,\n    json={\n        'model': 'llama2',\n        'messages': [\n            {'role': 'user', 'content': 'Hello, how are you?'}\n        ]\n    }\n)\n\nprint(response.json())"
+        },
+        {
+          "title": "JavaScript Example",
+          "language": "javascript",
+          "code": "// Using fetch API\nconst headers = {\n  'Authorization': 'Bearer YOUR_API_KEY_HERE',\n  'Content-Type': 'application/json'\n};\n\nfetch('http://localhost:8156/v1/chat/completions', {\n  method: 'POST',\n  headers: headers,\n  body: JSON.stringify({\n    model: 'llama2',\n    messages: [\n      {role: 'user', content: 'Hello, how are you?'}\n    ]\n  })\n})\n.then(response => response.json())\n.then(data => console.log(data))\n.catch(error => console.error('Error:', error));"
+        }
+      ]
+    }
+  ]
+}
